@@ -4,6 +4,8 @@ import random
 import openrouteservice
 import time
 
+from data_paths import write_datasets
+
 # Initialize OpenRouteService client (Replace 'YOUR_API_KEY' with a valid key)
 API_KEY = "<>"
 client = openrouteservice.Client(key=API_KEY)
@@ -38,7 +40,7 @@ for _ in range(num_shipments):
     if distance is None:
         continue  # Skip if API fails to return distance
 
-    shipments.append([f"PN{random.randint(1000, 9999)}", origin, destination, priority, fragile, distance, duration, 
+    shipments.append([f"PN{random.randint(1000, 9999)}", origin, destination, priority, fragile, distance, duration,
                       uk_cities[origin][0], uk_cities[origin][1], uk_cities[destination][0], uk_cities[destination][1]])
 
 # Create DataFrame for shipment data
@@ -66,8 +68,7 @@ for _, row in shipments_df.iterrows():
 # Create DataFrame for cost estimations
 estimations_df = pd.DataFrame(cost_data, columns=["Product_Number", "Origin_City", "Destination_City", "Transport_Mode", "Total_Cost (£)", "Total_Time (Hours)", "Origin_City_Lat", "Origin_City_Lon", "Destination_City_Lat", "Destination_City_Lon"])
 
-# Save data to CSV
-shipments_df.to_csv("shipments.csv", index=False)
-estimations_df.to_csv("estimations.csv", index=False)
+# Save data to the application's data directory
+write_datasets(shipments_df, estimations_df)
 
 print("Data generation completed. CSV files saved.")
